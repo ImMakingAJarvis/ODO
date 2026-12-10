@@ -199,8 +199,11 @@ func serve(ctx context.Context, cfg *config.Config, vehicles []config.Vehicle, l
 		interval = 60 * time.Second // spec §5.1: the loop ticks every 60 s
 	}
 
+	// The JSON API mounts on the same mux as the static UI (spec §6:
+	// one port). The processed store (ODO-28) is not wired yet, so the
+	// /api/* routes answer 503 until it lands — serve stays live.
 	srv := &http.Server{
-		Handler:           api.NewMux(),
+		Handler:           api.New(nil, cfg, vehicles).Mux(),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
@@ -215,7 +218,7 @@ func serve(ctx context.Context, cfg *config.Config, vehicles []config.Vehicle, l
 	errCh := make(chan error, 1)
 	go func() { errCh <- srv.Serve(ln) }()
 
-	fmt.Fprintf(stderr, "odo serve: listening on %s (web UI; the JSON API mounts land with ODO-34); processor every %s\n",
+	fmt.Fprintf(stderr, "odo serve: listening on %s (web UI + JSON API; /api/* answers 503 until ODO-28 wires the store); processor every %s\n",
 		ln.Addr(), interval)
 
 	var serveErr error
