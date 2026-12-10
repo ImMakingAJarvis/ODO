@@ -1,0 +1,36 @@
+# ODO configuration template. Copy to config.yaml and fill in the values.
+# Secrets (tokens) belong in environment variables, never in this file
+# (spec §0.6) — see the env names below and in internal/config.
+#
+# Environment overlay (a non-empty var wins over the file):
+#   ODO_HA_URL, ODO_HA_TOKEN, ODO_INFLUX_URL, ODO_INFLUX_TOKEN,
+#   ODO_INFLUX_VERSION
+# File paths (optional): ODO_CONFIG_PATH, ODO_VEHICLES_PATH
+
+ha:
+  # Home Assistant base URL (no trailing slash).
+  url: http://111.1.2.200
+  # Long-lived access token. Prefer: export ODO_HA_TOKEN="..."
+  token: CHANGE_ME # TODO: replace, or better: export ODO_HA_TOKEN
+
+influx:
+  # InfluxDB API version: 2 (Org + Bucket) or 1 (database). Default 2.
+  version: 2
+  url: http://111.1.2.222:8086 # TODO: your InfluxDB host
+  # Token. Prefer: export ODO_INFLUX_TOKEN="..."
+  token: CHANGE_ME # TODO: replace, or better: export ODO_INFLUX_TOKEN
+  org: home # TODO: your InfluxDB org
+  bucket: home_assistant # TODO: your raw-data bucket
+  # Bucket for derived/processed events (spec §5.7). Default: odo
+  processed_bucket: odo
+
+server:
+  # HTTP listen address for the API/dashboard. Default: :8787 (spec §2)
+  listen: ":8787"
+
+processor:
+  # Poll interval in seconds (spec §2: 60 s default).
+  poll_interval_sec: 60
+  # Drive-merge gap in minutes: two drives separated by less than this
+  # are one drive (spec §5.2).
+  merge_gap_min: 3
