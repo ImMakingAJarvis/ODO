@@ -76,9 +76,13 @@ Key decisions (spec §2 — do not change without asking the owner):
 - **Language:** Go (version pinned in `go.mod`). InfluxDB access via
   `influxdata/influxdb-client-go/v2` (2.x) with a v1 HTTP fallback,
   chosen at runtime from config. Standard `net/http` for the API.
-- **Frontend:** plain HTML + ES modules, no bundler. Vendored libs in
-  `web/vendor/`: uPlot (charts), Leaflet (maps), Geist fonts. Map
-  tiles: CARTO `dark_all`/`light_all` with attribution.
+- **Frontend:** plain HTML + ES modules, no bundler, embedded into the
+  binary with `go:embed` (`internal/web`). Vendored libs in
+  `internal/web/static/vendor/`: uPlot (charts), Leaflet (maps), Geist
+  fonts. The planned top-level `web/` directory became
+  `internal/web/static/` because `go:embed` cannot reach files outside
+  its own package directory. Map tiles: CARTO `dark_all`/`light_all`
+  with attribution.
 - **Deploy:** Docker container on the Synology (always on), port
   `8787`, volume `/data`, restart policy `unless-stopped`.
 
@@ -110,7 +114,8 @@ odo/
   internal/store/              # InfluxDB processed store: odo_* measurements
   internal/api/                # HTTP handlers
   internal/geo/                # haversine, polyline encode, geofence match, simplify
-  web/                         # index.html, app.css, js/*.js, vendor/
+  internal/web/                # embedded web UI: embed.go (FS) + static/ (site root)
+  internal/web/static/         # index.html, css/, js/*.js, vendor/ — served at "/"
   testdata/                    # recorded Influx exports for tests
   Dockerfile  docker-compose.yml  README.md
 ```
