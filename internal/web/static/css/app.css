@@ -1,0 +1,19 @@
+/* ODO app shell styles. The full design (ODO-37) lands here; this
+   placeholder keeps the embedded shell self-contained. */
+:root {
+  --bg: #10141a;
+  --fg: #e6e9ee;
+  --muted: #8b94a3;
+  --accent-rivian: #d97e4a; /* amber */
+  --accent-tesla: #e05656;  /* coral */
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+header { padding: 1rem 1.5rem; border-bottom: 1px solid #232a35; }
+header h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.08em; }
+.tagline { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.9rem; }
+main { padding: 1.5rem; max-width: 60rem; }
