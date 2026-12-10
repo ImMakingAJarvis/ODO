@@ -39,10 +39,12 @@ coarse. `odo check` measures and reports this.
 Under construction via the ODO epic's task chain, one Plane item per
 round. Landed so far: the Go module, configuration loading
 (`internal/config`, `config.yaml.example`, `vehicles.yaml.example`),
-and the spec (epic description, v1.1). The processor, API, web UI,
-Dockerfile and CI land in later tasks; commands documented under
-[Usage](#usage-cli-commands) are the planned CLI surface and may not
-all exist yet — `odo check` is the first thing to run once it lands.
+the embedded web UI shell (`internal/web` + `internal/api`, served by
+`odo serve`), the CLI (`cmd/odo`: `serve` runs for real; `discover`,
+`check` and `rebuild` are wired but their engines land with ODO-30,
+ODO-31, ODO-28/33), and the spec (epic description, v1.1). The
+processor, JSON API and Dockerfile/CI land in later tasks;
+`odo check` is the first thing to run once its engine lands.
 
 ## Architecture
 
@@ -225,7 +227,9 @@ On the NAS these live in the agent env file referenced by
 
 ## Usage (CLI commands)
 
-The binary is `odo` (planned subcommands; spec §2):
+The binary is `odo` (`cmd/odo`; spec §2). All four subcommands exist;
+`serve` runs today, and the other three exit with a note naming the
+task whose engine fills them until it lands:
 
 | command | what it does |
 |---|---|
