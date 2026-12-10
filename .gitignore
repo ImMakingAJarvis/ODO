@@ -1,0 +1,18 @@
+# Binaries
+/odo
+/bin/
+*.exe
+
+# Local config with credentials (examples are committed)
+/config.yaml
+/vehicles.yaml
+*.env
+
+# Data
+/data/
+*.db
+*.db-wal
+*.db-shm
+
+# OS / editor
+.DS_Store
