@@ -1,0 +1,59 @@
+# ODO vehicles template (spec §3.5). Copy to vehicles.yaml, keep the car
+# you have, delete the rest, and fill in the entity_ids for your HA
+# instance. Required signals: soc, range, odometer, location, gear,
+# charging_state. Optional ones degrade gracefully when missing.
+
+vehicles:
+  - id: rivian
+    name: "Rivian R1T"
+    make: rivian
+    accent: amber # amber | coral
+    usable_kwh: TODO(nathan) # loads as 0 until filled in
+    signals:
+      soc: sensor.rivian_battery_state_of_charge
+      range: sensor.rivian_battery_remaining_range
+      odometer: sensor.rivian_odometer
+      location: device_tracker.rivian_location_tracker
+      gear: sensor.rivian_gear # TODO: confirm entity ids
+      charging_state: sensor.rivian_charging_state
+      # optional:
+      # plugged_in: sensor.rivian_vehicle_plugged_in
+      # charger_power: sensor.rivian_charger_power
+      # charge_limit: sensor.rivian_charge_limit
+      # speed: sensor.rivian_vehicle_speed
+      # locked: lock.rivian doors
+
+    # Canonical gear states -> raw state strings the integration emits.
+    gear_map:
+      park: ["P", "park", "parked"]
+      drive: ["D", "drive"]
+      reverse: ["R", "reverse"]
+      neutral: ["N", "neutral"]
+
+    # Canonical charging states -> raw state strings.
+    charging_map:
+      charging: ["charging", "charging_active"]
+      complete: ["complete", "charging_complete"]
+
+  - id: tesla
+    name: "Tesla Model Y"
+    make: tesla
+    accent: coral
+    usable_kwh: TODO(nathan)
+    signals:
+      soc: sensor.tesla_model_y_battery_level
+      range: sensor.tesla_model_y_odometer # TODO: actual range entity
+      odometer: sensor.tesla_model_y_odometer
+      location: device_tracker.tesla_model_y
+      gear: sensor.tesla_model_y_gear
+      charging_state: sensor.tesla_model_y_charging_state
+
+    gear_map:
+      park: ["P", "park"]
+      drive: ["D", "drive"]
+      reverse: ["R", "reverse"]
+      neutral: ["N", "neutral"]
+
+    charging_map:
+      charging: ["Charging", "charging_active"]
+      complete: ["Complete", "charging_complete"]
