@@ -5,9 +5,11 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -163,7 +165,6 @@ func TestStubCommandsNameTheirBlockers(t *testing.T) {
 		want string
 	}{
 		{"discover", "ODO-30"},
-		{"check", "ODO-31"},
 		{"rebuild", "ODO-28"},
 	}
 	for _, tc := range cases {
@@ -437,3 +438,95 @@ func TestFlagExit(t *testing.T) {
 type writerFunc func(p []byte) (int, error)
 
 func (f writerFunc) Write(p []byte) (int, error) { return f(p) }
+
+// ------------------------------------------------- check (engine: ODO-31)
+
+// TestCheckRunsEndToEnd drives `odo check` against fake InfluxDB 2.x
+// and Home Assistant servers: a healthy stack exits 0, writes the JSON
+// report and prints the table; the report says ok.
+func TestCheckRunsEndToEnd(t *testing.T) {
+	influx := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/health":
+			fmt.Fprint(w, `{"version":"2.7.11"}`)
+		case "/api/v2/buckets":
+			fmt.Fprint(w, `{"buckets":[{"name":"home_assistant"}]}`)
+		case "/api/v2/query":
+			// Every entity answers with one fresh point (field
+			// "value"); location lacks latitude/longitude, which is a
+			// warning (spec §3.3.3), not a failure.
+			now := time.Now().UTC().Format(time.RFC3339Nano)
+			fmt.Fprintf(w, "result,table,_time,_value,_field,entity_id\n,0,%s,%s,81,value,\n", now, now)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer influx.Close()
+	ha := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/" && r.Header.Get("Authorization") == "Bearer test-token" {
+			fmt.Fprint(w, `{"version":"2026.10.1"}`)
+			return
+		}
+		http.Error(w, `{"message":"unauthorized"}`, http.StatusUnauthorized)
+	}))
+	defer ha.Close()
+
+	dir := t.TempDir()
+	cp := filepath.Join(dir, "config.yaml")
+	vp := filepath.Join(dir, "vehicles.yaml")
+	rp := filepath.Join(dir, "check-report.json")
+	os.WriteFile(cp, []byte(fmt.Sprintf(`ha:
+  url: %s
+  token: test-token
+influx:
+  version: 2
+  url: %s
+  token: test-token
+  org: home
+  bucket: home_assistant
+server:
+  listen: "127.0.0.1:0"
+`, ha.URL, influx.URL)), 0o600)
+	os.WriteFile(vp, []byte(`vehicles:
+  - id: tesla
+    name: Test Tesla
+    signals:
+      soc: sensor.tesla_soc
+      range: sensor.tesla_range
+      odometer: sensor.tesla_odometer
+      location: device_tracker.tesla_location
+      gear: sensor.tesla_gear
+      charging_state: sensor.tesla_charging
+`), 0o600)
+
+	var out, stderr bytes.Buffer
+	code := run([]string{"check", "-config", cp, "-vehicles", vp, "-out", rp}, &out, &stderr)
+	if code != 0 {
+		t.Fatalf("exit = %d, want 0; stderr: %s; stdout: %s", code, stderr.String(), out.String())
+	}
+	data, err := os.ReadFile(rp)
+	if err != nil {
+		t.Fatalf("report: %v", err)
+	}
+	if !strings.Contains(string(data), `"ok": true`) {
+		t.Errorf("report = %s", data)
+	}
+	if !strings.Contains(out.String(), "verdict: OK") {
+		t.Errorf("stdout = %s", out.String())
+	}
+}
+
+// TestCheckDeadHostsExitOne runs check against the default fixture's
+// dead .test hosts: the engines are live, so the failure is a
+// connection error in the report (exit 1), not a not-implemented note.
+func TestCheckDeadHostsExitOne(t *testing.T) {
+	cp, vp := writeConfig(t)
+	var out, stderr bytes.Buffer
+	code := run([]string{"check", "-config", cp, "-vehicles", vp, "-out", filepath.Join(t.TempDir(), "r.json")}, &out, &stderr)
+	if code != 1 {
+		t.Fatalf("exit = %d, want 1", code)
+	}
+	if !strings.Contains(stderr.String(), "unreachable") {
+		t.Errorf("stderr = %q, want an unreachable report summary", stderr.String())
+	}
+}

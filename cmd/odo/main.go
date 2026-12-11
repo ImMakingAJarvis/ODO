@@ -12,12 +12,13 @@
 // serve is live today: it binds the configured address, serves the
 // embedded web UI (internal/api) and runs the processor loop on a
 // goroutine at the configured interval (60 s by default, spec §5.1).
-// discover, check and rebuild are wired end-to-end (flags, config
-// load, signal context) but their engines land in later tasks of the
-// epic's chain — until then each exits 1 with a note naming the Plane
-// item that fills it. The seams are the app struct below: when
-// internal/discover, internal/check, internal/store and internal/proc
-// land, newApp() points at them and nothing else changes.
+// check is live (internal/check, ODO-31). discover and rebuild are
+// wired end-to-end (flags, config load, signal context) but their
+// engines land in later tasks of the epic's chain — until then each
+// exits 1 with a note naming the Plane item that fills it. The seams
+// are the app struct below: when internal/discover, internal/store and
+// internal/proc land, newApp() points at them and nothing else
+// changes.
 //
 // Signal handling: SIGINT and SIGTERM stop serve gracefully — the
 // listener stops accepting, in-flight requests get up to 5 s to finish,
@@ -39,6 +40,7 @@ import (
 	"time"
 
 	"github.com/ImMakingAJarvis/odo/internal/api"
+	"github.com/ImMakingAJarvis/odo/internal/check"
 	"github.com/ImMakingAJarvis/odo/internal/config"
 )
 
@@ -87,7 +89,7 @@ usage: odo <command> [flags]
 commands:
   serve      run the web UI + HTTP server (default :8787) and the processor loop
   discover   read HA entities and draft vehicles.yaml        (engine lands with ODO-30)
-  check      Phase 0 health report: table + check-report.json (engine lands with ODO-31)
+  check      Phase 0 health report: table + check-report.json
   rebuild    wipe derived events, regenerate from raw data   (lands with ODO-28, ODO-33)
   help       show this help
 
@@ -129,11 +131,7 @@ func newApp(stderr io.Writer) *app {
 				"the HA discovery engine (internal/discover — GET /api/states → vehicles.yaml draft, spec §3.2)",
 				"ODO-30")
 		},
-		check: func(ctx context.Context, cfg *config.Config, vehicles []config.Vehicle, reportPath string, out io.Writer) error {
-			return notImplemented("check",
-				"the health-check engine (internal/check — Phase 0 report, spec §3.3)",
-				"ODO-31")
-		},
+		check: check.Write,
 		rebuild: func(ctx context.Context, cfg *config.Config, vehicles []config.Vehicle, vehicle, since string) error {
 			return notImplemented("rebuild",
 				"the processed store and the processor (internal/store + internal/proc, spec §5.1/§5.7)",
@@ -307,7 +305,7 @@ func runDiscover(args []string, stderr io.Writer) int {
 
 func runCheck(args []string, stdout, stderr io.Writer) int {
 	fs := newFlagSet("check", stderr,
-		"Phase 0 health report: table to stdout + check-report.json (engine lands with ODO-31)")
+		"Phase 0 health report: table to stdout + check-report.json")
 	configPath := fs.String("config", "", "config.yaml path (default $ODO_CONFIG_PATH or ./config.yaml)")
 	vehiclesPath := fs.String("vehicles", "", "vehicles.yaml path (default $ODO_VEHICLES_PATH or ./vehicles.yaml)")
 	out := fs.String("out", "", "JSON report path (default ./check-report.json)")
