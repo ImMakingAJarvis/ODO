@@ -1,0 +1,71 @@
+# ODO-6 draft vehicles.yaml — mapped from live HA /api/states on
+# 2026-12-12 (read-only discovery; job plane-run_task-1b77d707).
+# TODO(nathan): confirm names, packs, and the unavailable entities.
+vehicles:
+  - id: rivian
+    name: "SolCamper" # TODO(nathan): confirm this is the Rivian nickname
+    make: rivian
+    accent: amber
+    usable_kwh: 140.0 # sensor.solcamper_battery_capacity reports 140.01 (gross?) — TODO(nathan): usable pack
+    signals:
+      soc: sensor.solcamper_battery_state_of_charge
+      range: sensor.solcamper_estimated_vehicle_range
+      odometer: sensor.solcamper_odometer
+      location: device_tracker.solcamper_location
+      gear: sensor.solcamper_gear_selector
+      charging_state: sensor.solcamper_solcamper_charger_state # UNAVAILABLE in HA right now
+      plugged_in: binary_sensor.solcamper_charger_connection # UNAVAILABLE in HA right now
+      energy_added: sensor.solcamper_charging_energy_delivered
+      charge_limit: sensor.solcamper_battery_state_of_charge_limit # UNAVAILABLE
+      speed: sensor.solcamper_speed
+      elevation: sensor.solcamper_altitude
+      power_state: sensor.solcamper_power_state
+      temp_inside: sensor.solcamper_cabin_temperature
+      locked: binary_sensor.solcamper_locked_state
+      tire_fl: sensor.solcamper_tire_pressure_front_left # UNAVAILABLE
+      tire_fr: sensor.solcamper_tire_pressure_front_right # UNAVAILABLE
+      tire_rl: sensor.solcamper_tire_pressure_rear_left # UNAVAILABLE
+      tire_rr: sensor.solcamper_tire_pressure_rear_right # UNAVAILABLE
+      sw_version: update.rivian_unofficial_update
+    gear_map:
+      park: ["P", "park", "parked"]
+      drive: ["D", "drive"]
+      reverse: ["R", "reverse"]
+      neutral: ["N", "neutral"]
+    charging_map:
+      charging: ["charging", "charging_active"]
+      complete: ["complete", "charging_complete"]
+
+  - id: tesla
+    name: "Silver Monkey" # TODO(nathan): confirm; tesla_custom account? (nayevers@ / nathan219@)
+    make: tesla
+    accent: coral
+    usable_kwh: TODO(nathan) # pack size unknown; odometer/range report in km
+    signals:
+      soc: sensor.silver_monkey_battery
+      range: sensor.silver_monkey_range
+      odometer: sensor.silver_monkey_odometer
+      location: device_tracker.silver_monkey_location_tracker
+      gear: sensor.silver_monkey_shift_state
+      charging_state: binary_sensor.silver_monkey_charging # on/off, not an enum — processor note
+      plugged_in: binary_sensor.silver_monkey_charger
+      charger_power: sensor.silver_monkey_charger_power
+      energy_added: sensor.silver_monkey_energy_added
+      charge_limit: number.silver_monkey_charge_limit
+      temp_inside: sensor.silver_monkey_temperature_inside
+      temp_outside: sensor.silver_monkey_temperature_outside
+      tire_fl: sensor.silver_monkey_tpms_front_left
+      tire_fr: sensor.silver_monkey_tpms_front_right
+      tire_rl: sensor.silver_monkey_tpms_rear_left
+      tire_rr: sensor.silver_monkey_tpms_rear_right
+      locked: lock.silver_monkey_doors
+      power_state: binary_sensor.silver_monkey_asleep # on = asleep (inverted semantics)
+      sw_version: update.tesla_update
+    gear_map:
+      park: ["P", "park", "parked"]
+      drive: ["D", "drive"]
+      reverse: ["R", "reverse"]
+      neutral: ["N", "neutral"]
+    charging_map:
+      charging: ["charging", "charging_active"]
+      complete: ["complete", "charging_complete"]

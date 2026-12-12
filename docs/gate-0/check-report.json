@@ -1,0 +1,661 @@
+{
+  "ok": false,
+  "checked_at": "2026-12-12T09:46:27.800706294Z",
+  "influx": {
+    "reachable": true,
+    "version": "v2.9.1",
+    "latency_ms": 4.26153
+  },
+  "ha": {
+    "reachable": true,
+    "latency_ms": 75.728574
+  },
+  "retention": {
+    "source": "homeassistant",
+    "infinite": false,
+    "retention_seconds": 31536000,
+    "red_flag": true
+  },
+  "vehicles": [
+    {
+      "vehicle_id": "rivian",
+      "name": "SolCamper",
+      "ok": false,
+      "signals": [
+        {
+          "signal": "soc",
+          "entity_id": "sensor.solcamper_battery_state_of_charge",
+          "required": true,
+          "present": true,
+          "points": 134,
+          "last_seen": "2026-12-12T09:19:27.733835Z",
+          "fields": [
+            "device_class_str",
+            "friendly_name_str",
+            "state_class_str",
+            "value"
+          ],
+          "status": "ok",
+          "cadence": {
+            "points": 134,
+            "median_min": 50.313215983333336,
+            "p90_min": 158.32478945,
+            "unclassified_gaps": 133
+          }
+        },
+        {
+          "signal": "range",
+          "entity_id": "sensor.solcamper_estimated_vehicle_range",
+          "required": true,
+          "present": true,
+          "points": 31,
+          "last_seen": "2026-12-12T08:04:17.383596Z",
+          "fields": [
+            "device_class_str",
+            "friendly_name_str",
+            "state_class_str",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T08:04:17Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "odometer",
+          "entity_id": "sensor.solcamper_odometer",
+          "required": true,
+          "present": false,
+          "points": 0,
+          "status": "fail",
+          "note": "no points in the last 168h0m0s"
+        },
+        {
+          "signal": "location",
+          "entity_id": "device_tracker.solcamper_location",
+          "required": true,
+          "present": true,
+          "points": 156,
+          "last_seen": "2026-12-12T08:04:22.944825Z",
+          "fields": [
+            "friendly_name_str",
+            "gps_accuracy",
+            "in_zones_str",
+            "latitude",
+            "longitude",
+            "source_type_str",
+            "state",
+            "tracking_type_str",
+            "value"
+          ],
+          "status": "warn",
+          "cadence": {
+            "points": 156,
+            "median_min": 60.2171879,
+            "p90_min": 148.46551686666666,
+            "unclassified_gaps": 155
+          },
+          "note": "last point 2026-12-12T08:04:22Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "gear",
+          "entity_id": "sensor.solcamper_gear_selector",
+          "required": true,
+          "present": false,
+          "points": 0,
+          "status": "fail",
+          "note": "no points in the last 168h0m0s"
+        },
+        {
+          "signal": "charging_state",
+          "entity_id": "sensor.solcamper_solcamper_charger_state",
+          "required": true,
+          "present": false,
+          "points": 0,
+          "status": "fail",
+          "note": "no points in the last 168h0m0s"
+        },
+        {
+          "signal": "charge_limit",
+          "entity_id": "sensor.solcamper_battery_state_of_charge_limit",
+          "required": false,
+          "present": false,
+          "points": 0,
+          "status": "fail",
+          "note": "no points in the last 168h0m0s"
+        },
+        {
+          "signal": "elevation",
+          "entity_id": "sensor.solcamper_altitude",
+          "required": false,
+          "present": true,
+          "points": 156,
+          "last_seen": "2026-12-12T08:04:22.945707Z",
+          "fields": [
+            "device_class_str",
+            "friendly_name_str",
+            "state_class_str",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T08:04:22Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "energy_added",
+          "entity_id": "sensor.solcamper_charging_energy_delivered",
+          "required": false,
+          "present": false,
+          "points": 0,
+          "status": "fail",
+          "note": "no points in the last 168h0m0s"
+        },
+        {
+          "signal": "locked",
+          "entity_id": "binary_sensor.solcamper_locked_state",
+          "required": false,
+          "present": false,
+          "points": 0,
+          "status": "fail",
+          "note": "no points in the last 168h0m0s"
+        },
+        {
+          "signal": "plugged_in",
+          "entity_id": "binary_sensor.solcamper_charger_connection",
+          "required": false,
+          "present": false,
+          "points": 0,
+          "status": "fail",
+          "note": "no points in the last 168h0m0s"
+        },
+        {
+          "signal": "power_state",
+          "entity_id": "sensor.solcamper_power_state",
+          "required": false,
+          "present": true,
+          "points": 330,
+          "last_seen": "2026-12-12T08:04:16.784291Z",
+          "fields": [
+            "device_class_str",
+            "friendly_name_str",
+            "options_str",
+            "state"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T08:04:16Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "speed",
+          "entity_id": "sensor.solcamper_speed",
+          "required": false,
+          "present": false,
+          "points": 0,
+          "status": "fail",
+          "note": "no points in the last 168h0m0s"
+        },
+        {
+          "signal": "sw_version",
+          "entity_id": "update.rivian_unofficial_update",
+          "required": false,
+          "present": false,
+          "points": 0,
+          "status": "fail",
+          "note": "no points in the last 168h0m0s"
+        },
+        {
+          "signal": "temp_inside",
+          "entity_id": "sensor.solcamper_cabin_temperature",
+          "required": false,
+          "present": true,
+          "points": 158,
+          "last_seen": "2026-12-12T07:14:03.521799Z",
+          "fields": [
+            "device_class_str",
+            "friendly_name_str",
+            "state_class_str",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T07:14:03Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "tire_fl",
+          "entity_id": "sensor.solcamper_tire_pressure_front_left",
+          "required": false,
+          "present": false,
+          "points": 0,
+          "status": "fail",
+          "note": "no points in the last 168h0m0s"
+        },
+        {
+          "signal": "tire_fr",
+          "entity_id": "sensor.solcamper_tire_pressure_front_right",
+          "required": false,
+          "present": false,
+          "points": 0,
+          "status": "fail",
+          "note": "no points in the last 168h0m0s"
+        },
+        {
+          "signal": "tire_rl",
+          "entity_id": "sensor.solcamper_tire_pressure_rear_left",
+          "required": false,
+          "present": false,
+          "points": 0,
+          "status": "fail",
+          "note": "no points in the last 168h0m0s"
+        },
+        {
+          "signal": "tire_rr",
+          "entity_id": "sensor.solcamper_tire_pressure_rear_right",
+          "required": false,
+          "present": false,
+          "points": 0,
+          "status": "fail",
+          "note": "no points in the last 168h0m0s"
+        }
+      ],
+      "missing_signals": [
+        "odometer",
+        "gear",
+        "charging_state"
+      ],
+      "stale": true,
+      "last_seen": "2026-12-12T09:19:27.733835Z"
+    },
+    {
+      "vehicle_id": "tesla",
+      "name": "Silver Monkey",
+      "ok": true,
+      "signals": [
+        {
+          "signal": "soc",
+          "entity_id": "sensor.silver_monkey_battery",
+          "required": true,
+          "present": true,
+          "points": 150,
+          "last_seen": "2026-12-12T06:18:40.380933Z",
+          "fields": [
+            "attribution_str",
+            "device_class_str",
+            "friendly_name_str",
+            "icon",
+            "icon_str",
+            "raw_soc",
+            "state_class_str",
+            "value"
+          ],
+          "status": "warn",
+          "cadence": {
+            "points": 150,
+            "median_min": 11.074699633333333,
+            "p90_min": 192.82144568333334,
+            "parked": {
+              "points": 1,
+              "median_min": 11.028627966666667,
+              "p90_min": 11.028627966666667
+            },
+            "unclassified_gaps": 148
+          },
+          "note": "last point 2026-12-12T06:18:40Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "range",
+          "entity_id": "sensor.silver_monkey_range",
+          "required": true,
+          "present": true,
+          "points": 445,
+          "last_seen": "2026-12-12T06:18:40.384727Z",
+          "fields": [
+            "attribution_str",
+            "device_class_str",
+            "est_battery_range_km_str",
+            "est_battery_range_miles_str",
+            "friendly_name_str",
+            "icon_str",
+            "state_class_str",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T06:18:40Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "odometer",
+          "entity_id": "sensor.silver_monkey_odometer",
+          "required": true,
+          "present": true,
+          "points": 238,
+          "last_seen": "2026-12-12T05:56:38.272738Z",
+          "fields": [
+            "attribution_str",
+            "device_class_str",
+            "friendly_name_str",
+            "icon_str",
+            "state_class_str",
+            "value"
+          ],
+          "status": "warn",
+          "cadence": {
+            "points": 238,
+            "median_min": 1.0022476,
+            "p90_min": 1.1666136333333332,
+            "unclassified_gaps": 237
+          },
+          "note": "last point 2026-12-12T05:56:38Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "location",
+          "entity_id": "device_tracker.silver_monkey_location_tracker",
+          "required": true,
+          "present": true,
+          "points": 249,
+          "last_seen": "2026-12-12T05:56:38.298688Z",
+          "fields": [
+            "attribution_str",
+            "friendly_name_str",
+            "gps_accuracy",
+            "heading",
+            "in_zones_str",
+            "latitude",
+            "longitude",
+            "source_type_str",
+            "speed",
+            "speed_str",
+            "state",
+            "tracking_type_str",
+            "value"
+          ],
+          "status": "warn",
+          "cadence": {
+            "points": 249,
+            "median_min": 1.0022909333333334,
+            "p90_min": 1.1900713166666668,
+            "unclassified_gaps": 248
+          },
+          "note": "last point 2026-12-12T05:56:38Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "gear",
+          "entity_id": "sensor.silver_monkey_shift_state",
+          "required": true,
+          "present": true,
+          "points": 28,
+          "last_seen": "2026-12-12T05:56:38.273032Z",
+          "fields": [
+            "attribution_str",
+            "device_class_str",
+            "friendly_name_str",
+            "icon_str",
+            "options_str",
+            "raw_state_str",
+            "state"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T05:56:38Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "charging_state",
+          "entity_id": "binary_sensor.silver_monkey_charging",
+          "required": true,
+          "present": true,
+          "points": 22,
+          "last_seen": "2026-12-12T06:18:40.402707Z",
+          "fields": [
+            "attribution_str",
+            "device_class_str",
+            "friendly_name_str",
+            "icon_str",
+            "state",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T06:18:40Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "charge_limit",
+          "entity_id": "number.silver_monkey_charge_limit",
+          "required": false,
+          "present": true,
+          "points": 2,
+          "last_seen": "2026-12-11T08:57:30.734831Z",
+          "fields": [
+            "attribution_str",
+            "friendly_name_str",
+            "icon_str",
+            "max",
+            "min",
+            "mode_str",
+            "step",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-11T08:57:30Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "charger_power",
+          "entity_id": "sensor.silver_monkey_charger_power",
+          "required": false,
+          "present": true,
+          "points": 41,
+          "last_seen": "2026-12-12T06:18:40.383421Z",
+          "fields": [
+            "attribution_str",
+            "charger_amps_actual",
+            "charger_amps_request",
+            "charger_phases",
+            "charger_phases_str",
+            "charger_volts",
+            "device_class_str",
+            "friendly_name_str",
+            "state_class_str",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T06:18:40Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "energy_added",
+          "entity_id": "sensor.silver_monkey_energy_added",
+          "required": false,
+          "present": true,
+          "points": 69,
+          "last_seen": "2026-12-12T06:18:40.382838Z",
+          "fields": [
+            "added_range",
+            "attribution_str",
+            "device_class_str",
+            "friendly_name_str",
+            "icon_str",
+            "state_class_str",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T06:18:40Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "locked",
+          "entity_id": "lock.silver_monkey_doors",
+          "required": false,
+          "present": true,
+          "points": 20,
+          "last_seen": "2026-12-11T08:57:30.690217Z",
+          "fields": [
+            "Driver Front_str",
+            "Driver Rear_str",
+            "Passenger Front_str",
+            "Passenger Rear_str",
+            "attribution_str",
+            "device_class_str",
+            "friendly_name_str",
+            "icon_str",
+            "state",
+            "supported_features",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-11T08:57:30Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "plugged_in",
+          "entity_id": "binary_sensor.silver_monkey_charger",
+          "required": false,
+          "present": true,
+          "points": 56,
+          "last_seen": "2026-12-12T06:18:40.422117Z",
+          "fields": [
+            "attribution_str",
+            "charging_state_str",
+            "conn_charge_cable_str",
+            "device_class_str",
+            "fast_charger_brand_str",
+            "fast_charger_present",
+            "fast_charger_present_str",
+            "fast_charger_type_str",
+            "friendly_name_str",
+            "icon_str",
+            "state",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T06:18:40Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "power_state",
+          "entity_id": "binary_sensor.silver_monkey_asleep",
+          "required": false,
+          "present": false,
+          "points": 0,
+          "status": "fail",
+          "note": "no points in the last 168h0m0s"
+        },
+        {
+          "signal": "sw_version",
+          "entity_id": "update.tesla_update",
+          "required": false,
+          "present": false,
+          "points": 0,
+          "status": "fail",
+          "note": "no points in the last 168h0m0s"
+        },
+        {
+          "signal": "temp_inside",
+          "entity_id": "sensor.silver_monkey_temperature_inside",
+          "required": false,
+          "present": true,
+          "points": 265,
+          "last_seen": "2026-12-12T06:18:40.385235Z",
+          "fields": [
+            "attribution_str",
+            "device_class_str",
+            "friendly_name_str",
+            "icon_str",
+            "state_class_str",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T06:18:40Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "temp_outside",
+          "entity_id": "sensor.silver_monkey_temperature_outside",
+          "required": false,
+          "present": true,
+          "points": 153,
+          "last_seen": "2026-12-12T05:56:38.273536Z",
+          "fields": [
+            "attribution_str",
+            "device_class_str",
+            "friendly_name_str",
+            "icon_str",
+            "state_class_str",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T05:56:38Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "tire_fl",
+          "entity_id": "sensor.silver_monkey_tpms_front_left",
+          "required": false,
+          "present": true,
+          "points": 46,
+          "last_seen": "2026-12-12T06:07:38.666415Z",
+          "fields": [
+            "attribution_str",
+            "device_class_str",
+            "friendly_name_str",
+            "icon_str",
+            "state_class_str",
+            "tpms_last_seen_pressure_timestamp",
+            "tpms_last_seen_pressure_timestamp_str",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T06:07:38Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "tire_fr",
+          "entity_id": "sensor.silver_monkey_tpms_front_right",
+          "required": false,
+          "present": true,
+          "points": 48,
+          "last_seen": "2026-12-12T06:07:38.666962Z",
+          "fields": [
+            "attribution_str",
+            "device_class_str",
+            "friendly_name_str",
+            "icon_str",
+            "state_class_str",
+            "tpms_last_seen_pressure_timestamp",
+            "tpms_last_seen_pressure_timestamp_str",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T06:07:38Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "tire_rl",
+          "entity_id": "sensor.silver_monkey_tpms_rear_left",
+          "required": false,
+          "present": true,
+          "points": 44,
+          "last_seen": "2026-12-12T06:07:38.6674Z",
+          "fields": [
+            "attribution_str",
+            "device_class_str",
+            "friendly_name_str",
+            "icon_str",
+            "state_class_str",
+            "tpms_last_seen_pressure_timestamp",
+            "tpms_last_seen_pressure_timestamp_str",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T06:07:38Z old (\u003e 30m0s) — car asleep?"
+        },
+        {
+          "signal": "tire_rr",
+          "entity_id": "sensor.silver_monkey_tpms_rear_right",
+          "required": false,
+          "present": true,
+          "points": 51,
+          "last_seen": "2026-12-12T06:07:38.667618Z",
+          "fields": [
+            "attribution_str",
+            "device_class_str",
+            "friendly_name_str",
+            "icon_str",
+            "state_class_str",
+            "tpms_last_seen_pressure_timestamp",
+            "tpms_last_seen_pressure_timestamp_str",
+            "value"
+          ],
+          "status": "warn",
+          "note": "last point 2026-12-12T06:07:38Z old (\u003e 30m0s) — car asleep?"
+        }
+      ],
+      "stale": true,
+      "last_seen": "2026-12-12T06:18:40.422117Z"
+    }
+  ],
+  "warnings": [
+    "retention homeassistant = 8760h0m0s — shorter than infinite is a red flag (spec §3.3.4)"
+  ]
+}

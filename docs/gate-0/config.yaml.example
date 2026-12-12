@@ -1,0 +1,20 @@
+# ODO run config for ODO-6 Gate 0 work (job plane-run_task-1b77d707).
+# Secrets come from env: ODO_HA_TOKEN, ODO_INFLUX_TOKEN (never in this file).
+ha:
+  url: http://111.1.2.200
+  token: CHANGE_ME # TODO: export ODO_HA_TOKEN
+
+influx:
+  version: 2
+  url: http://111.1.2.222:8086
+  token: CHANGE_ME # TODO: export ODO_INFLUX_TOKEN
+  org: homeassistant
+  bucket: homeassistant
+  processed_bucket: odo
+
+server:
+  listen: ":8787"
+
+processor:
+  poll_interval_sec: 60
+  merge_gap_min: 3
