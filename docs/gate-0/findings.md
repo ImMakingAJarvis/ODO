@@ -31,7 +31,13 @@ charging_state. Full per-signal table in [`check-report.json`](check-report.json
 - **Fix:** set that bucket's retention to infinite (`everySeconds: 0`). It deletes
   nothing and shrinks nothing — it only stops future expiry. This changes InfluxDB
   retention, so per spec §0 rule 3 it needs Nathan's "go" on Discord before landing.
-- Status: **asked Nathan 2026-12-12; awaiting his go** (see PR / Plane ODO-6).
+- Status: **Nathan approved "yes, infinite" on Discord 2026-12-12.** Apply is
+  **BLOCKED on infra access**: the only Influx credential (`odo-influx-token`) is
+  read-only — `PATCH /api/v2/buckets/da9ff399ff5fff4e` returns
+  `401 write:orgs/.../buckets/... is unauthorized`, and no write-capable Influx
+  token exists in the secret store (`jarvis-secrets list`). Nathan needs to apply
+  the retention change on the Synology (InfluxDB UI/API) or provide a write token;
+  re-run `odo check` afterwards to confirm `infinite: true`.
 
 ### Everything else Gate 0 checked is already correct — no fix needed
 
@@ -65,9 +71,13 @@ charging_state. Full per-signal table in [`check-report.json`](check-report.json
 ## Verdict
 
 Gate 0 found **exactly one actionable Phase-1 logging fix**: set the `homeassistant`
-bucket retention from 365d to infinite (pending Nathan's go). Every other Phase-1
-item is either already satisfied or a physical/hardware fact (report-only). Per the
-ODO-6 conditional, that is the only fix applied this round.
+bucket retention from 365d to infinite. Nathan approved it ("yes, infinite",
+2026-12-12), but the apply is **blocked on infra access** — the `odo-influx-token`
+is read-only and no write-capable Influx token is available (see above). Every other
+Phase-1 item is already satisfied or a physical/hardware fact (report-only). Per the
+ODO-6 conditional, retention is the only fix in scope; it is approved and ready to
+land the moment a write credential exists. Gate-1 signal freshness still needs a
+re-check after the next drive (both cars asleep at check time).
 
 ## Artifacts & re-run
 
