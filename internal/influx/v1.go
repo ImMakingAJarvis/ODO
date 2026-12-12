@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/ImMakingAJarvis/odo/internal/config"
 )
@@ -83,6 +84,25 @@ type v1Series struct {
 // the query. Values keep their JSON types: float64 for numbers,
 // string for timestamps and text, bool, nil for nulls.
 func (s *SourceV1) Query(ctx context.Context, query string) ([][]map[string]interface{}, error) {
+	out, err := s.post(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	var sets [][]map[string]interface{}
+	for _, r := range out.Results {
+		if r.Error != "" {
+			return nil, fmt.Errorf("influx: v1 query: statement %d: %s", r.StatementID, r.Error)
+		}
+		for _, ser := range r.Series {
+			sets = append(sets, ser.rows())
+		}
+	}
+	return sets, nil
+}
+
+// post runs one InfluxQL statement and decodes the envelope, keeping
+// the series names Query flattens away.
+func (s *SourceV1) post(ctx context.Context, query string) (*v1Response, error) {
 	form := url.Values{"q": {query}}
 	if s.db != "" {
 		form.Set("db", s.db)
@@ -118,16 +138,107 @@ func (s *SourceV1) Query(ctx context.Context, query string) ([][]map[string]inte
 	if out.Error != "" {
 		return nil, fmt.Errorf("influx: v1 query: %s", out.Error)
 	}
-	var sets [][]map[string]interface{}
+	return &out, nil
+}
+
+// haV1Tags are the tag keys HA's InfluxDB integration writes (spec
+// §3.3): entity_id (the id without its domain) and domain. A 1.x
+// `SELECT *` response does not mark which columns are tags, so every
+// other column is treated as a field. A tag key HA adds later would
+// surface as a field — a documented limitation, not a silent wrong.
+var haV1Tags = map[string]bool{"entity_id": true, "domain": true}
+
+// QueryEntity reads one entity's points over [start, end) with
+// InfluxQL: SELECT * across every measurement (the unit is the
+// measurement by default, so it cannot be assumed — spec §3.3),
+// filtered on the entity_id tag, ordered by time. Rows are converted
+// to Points (measurement from the series name, entity_id/domain to
+// Tags, everything else to Fields) and the stream is sorted oldest
+// first.
+func (s *SourceV1) QueryEntity(ctx context.Context, entityID string, start, end time.Time) ([]Point, error) {
+	if err := errEntityRange(entityID, start, end); err != nil {
+		return nil, err
+	}
+	q := fmt.Sprintf("SELECT * FROM /.*/ WHERE \"entity_id\"=%s AND time >= %s AND time < %s ORDER BY time ASC",
+		quoteInfluxQL(EntityTag(entityID)),
+		quoteInfluxQL(start.UTC().Format(time.RFC3339Nano)),
+		quoteInfluxQL(end.UTC().Format(time.RFC3339Nano)))
+	out, err := s.post(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	var pts []Point
 	for _, r := range out.Results {
 		if r.Error != "" {
 			return nil, fmt.Errorf("influx: v1 query: statement %d: %s", r.StatementID, r.Error)
 		}
 		for _, ser := range r.Series {
-			sets = append(sets, ser.rows())
+			sp, err := ser.points()
+			if err != nil {
+				return nil, err
+			}
+			pts = append(pts, sp...)
 		}
 	}
-	return sets, nil
+	sortPoints(pts)
+	return pts, nil
+}
+
+// quoteInfluxQL renders s as a single-quoted string literal, doubling
+// any embedded quotes.
+func quoteInfluxQL(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", "''") + "'"
+}
+
+// points converts one series' grid to Points: the time column is the
+// timestamp, known HA tag columns go to Tags, every other column to
+// Fields. Rows with an unparseable timestamp are skipped — InfluxDB
+// always writes RFC3339, so a skip means a corrupt response.
+func (ser v1Series) points() ([]Point, error) {
+	timeIdx := -1
+	for i, c := range ser.Columns {
+		if c == "time" {
+			timeIdx = i
+			break
+		}
+	}
+	if timeIdx < 0 {
+		return nil, fmt.Errorf("influx: v1 series %q: no time column", ser.Name)
+	}
+	pts := make([]Point, 0, len(ser.Values))
+	for _, v := range ser.Values {
+		if timeIdx >= len(v) {
+			continue
+		}
+		ts, ok := v[timeIdx].(string)
+		if !ok {
+			continue
+		}
+		t, err := time.Parse(time.RFC3339Nano, ts)
+		if err != nil {
+			continue
+		}
+		p := Point{
+			Time:        t,
+			Measurement: ser.Name,
+			Tags:        map[string]string{},
+			Fields:      map[string]interface{}{},
+		}
+		for i, c := range ser.Columns {
+			if i == timeIdx || i >= len(v) || v[i] == nil {
+				continue
+			}
+			if haV1Tags[c] {
+				if s, ok := v[i].(string); ok {
+					p.Tags[c] = s
+				}
+				continue
+			}
+			p.Fields[c] = v[i]
+		}
+		pts = append(pts, p)
+	}
+	return pts, nil
 }
 
 // Ping is the 1.x probe: GET /ping. InfluxDB 1.x answers 204 No

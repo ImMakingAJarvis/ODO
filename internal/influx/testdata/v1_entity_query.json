@@ -1,0 +1,26 @@
+{
+  "results": [
+    {
+      "statement_id": 0,
+      "series": [
+        {
+          "name": "tesla_location",
+          "columns": ["time", "domain", "entity_id", "latitude", "longitude", "gps_accuracy", "friendly_name_str"],
+          "values": [
+            ["2026-12-11T08:05:00.123456789Z", "device_tracker", "tesla_location", 37.7751, -122.4196, 7.5, "Tesla Location"],
+            ["2026-12-11T08:00:00Z", "device_tracker", "tesla_location", 37.7749, -122.4194, 9.0, "Tesla Location"]
+          ]
+        },
+        {
+          "name": "default",
+          "columns": ["time", "domain", "entity_id", "state"],
+          "values": [
+            ["2026-12-11T08:03:00Z", "device_tracker", "tesla_location", "not_home"],
+            ["2026-12-11T08:01:00Z", "device_tracker", "tesla_location", "home"]
+          ]
+        }
+      ]
+    }
+  ],
+  "error": ""
+}
