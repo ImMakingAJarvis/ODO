@@ -31,13 +31,17 @@ charging_state. Full per-signal table in [`check-report.json`](check-report.json
 - **Fix:** set that bucket's retention to infinite (`everySeconds: 0`). It deletes
   nothing and shrinks nothing — it only stops future expiry. This changes InfluxDB
   retention, so per spec §0 rule 3 it needs Nathan's "go" on Discord before landing.
-- Status: **Nathan approved "yes, infinite" on Discord 2026-12-12.** Apply is
-  **BLOCKED on infra access**: the only Influx credential (`odo-influx-token`) is
-  read-only — `PATCH /api/v2/buckets/da9ff399ff5fff4e` returns
-  `401 write:orgs/.../buckets/... is unauthorized`, and no write-capable Influx
-  token exists in the secret store (`jarvis-secrets list`). Nathan needs to apply
-  the retention change on the Synology (InfluxDB UI/API) or provide a write token;
-  re-run `odo check` afterwards to confirm `infinite: true`.
+- Status: **Nathan approved "yes, infinite" on Discord 2026-12-12, and the fix
+  LANDED 2026-12-12T10:47:24Z.** The earlier apply attempt was blocked because
+  `odo-influx-token` is read-only (`401 write:orgs/.../buckets/... is
+  unauthorized`); Nathan then added a write-capable secret `influx-rw` (confirmed
+  on Discord: "is the rw key"). Applied with
+  `PATCH /api/v2/buckets/da9ff399ff5fff4e` body `{"retentionRules":[{"everySeconds":0}]}`
+  — retention only stops future expiry, nothing deleted or shrunk.
+- Verified two ways (10:47Z): independent `GET /buckets/da9ff399ff5fff4e` with the
+  read-only token returns `everySeconds: 0` (infinite), and `odo check` re-run
+  reports `Retention (homeassistant): infinite ✅` with
+  `check-report.json → retention.infinite: true`.
 
 ### Everything else Gate 0 checked is already correct — no fix needed
 
@@ -45,7 +49,7 @@ charging_state. Full per-signal table in [`check-report.json`](check-report.json
 |---|---|---|
 | Merge `include.entity_globs` (*tesla*, *rivian*) | **not needed** | Both cars' entities are already written to Influx (e.g. `solcamper_odometer` has 2627 pts since 2026-11-01; Tesla soc/range/odometer/location all present). No include filtering is dropping them. |
 | Remove latitude/longitude from `ignore_attributes` | **not needed** | `latitude`/`longitude` fields are present on `solcamper_location` and `silver_monkey_location_tracker`. `ignore_attributes` is not stripping them. |
-| Retention → infinite | **NEEDED** (above) | 365d now. |
+| Retention → infinite | **was NEEDED — APPLIED 2026-12-12** (above) | `everySeconds: 0` verified by API read + `odo check` ✅. |
 | Enable disabled entities | **report-only** | See "gen2 hardware" below. |
 | Stand up InfluxDB 2.7 | **skip** | InfluxDB 2.9.1 already running on the Synology. |
 | Slow polling | **report-only** | Cadence p50/p90 recorded in the report; no config change. |
@@ -72,16 +76,27 @@ charging_state. Full per-signal table in [`check-report.json`](check-report.json
 
 Gate 0 found **exactly one actionable Phase-1 logging fix**: set the `homeassistant`
 bucket retention from 365d to infinite. Nathan approved it ("yes, infinite",
-2026-12-12), but the apply is **blocked on infra access** — the `odo-influx-token`
-is read-only and no write-capable Influx token is available (see above). Every other
-Phase-1 item is already satisfied or a physical/hardware fact (report-only). Per the
-ODO-6 conditional, retention is the only fix in scope; it is approved and ready to
-land the moment a write credential exists. Gate-1 signal freshness still needs a
-re-check after the next drive (both cars asleep at check time).
+2026-12-12) and supplied a write credential (`influx-rw` secret); **the fix landed
+2026-12-12T10:47:24Z and is verified** (`odo check` → `Retention (homeassistant):
+infinite ✅`, [`check-report-postfix.json`](check-report-postfix.json)). Every other
+Phase-1 item is already satisfied or a physical/hardware fact (report-only), so no
+other HA/Influx change was made — the acceptance rule "no change without a recorded
+Discord go" holds with exactly one recorded go and exactly one landed change.
+
+## Gate 1 status
+
+- **Retention:** ✅ infinite (applied + verified; post-fix report attached).
+- **Signal freshness:** deferred — both cars were asleep at check time (Rivian
+  drive-state stale since 2026-11-30, Tesla last point 2026-12-11 ~22:18 local).
+  This is the acceptance criterion's "car asleep — re-check after the next drive"
+  case: re-run `odo check` after the next drive and confirm the required signals
+  show ✅ with points newer than 30 min.
 
 ## Artifacts & re-run
 
-- [`check-report.json`](check-report.json) — raw `odo check` output (no secrets).
+- [`check-report.json`](check-report.json) — raw `odo check` output, Gate 0 (no secrets).
+- [`check-report-postfix.json`](check-report-postfix.json) — `odo check` re-run after
+  the retention fix landed (2026-12-12T10:47Z): `retention.infinite: true`.
 - [`vehicles.yaml`](vehicles.yaml) — hand-written vehicle map for both cars
   (`odo discover`'s car regex does not match the "SolCamper"/"Silver Monkey" names,
   so this was mapped from the live HA `/api/states` dump). Pack sizes are
