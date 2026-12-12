@@ -164,7 +164,6 @@ func TestStubCommandsNameTheirBlockers(t *testing.T) {
 		cmd  string
 		want string
 	}{
-		{"discover", "ODO-30"},
 		{"rebuild", "ODO-28"},
 	}
 	for _, tc := range cases {
@@ -199,8 +198,11 @@ func TestDiscoverOutFlagAccepted(t *testing.T) {
 	dir := t.TempDir()
 	var stderr bytes.Buffer
 	code := run([]string{"discover", "-config", cp, "-vehicles", vp, "-out", filepath.Join(dir, "draft.yaml")}, io.Discard, &stderr)
-	if code != 1 { // stubbed engine, but flags parsed
+	if code != 1 { // engine is live (internal/discover); ha.test is dead, so exit 1 with the HTTP error
 		t.Fatalf("exit = %d, want 1 (stderr: %s)", code, stderr.String())
+	}
+	if !strings.Contains(stderr.String(), "discover") {
+		t.Errorf("stderr = %q, want the discover error", stderr.String())
 	}
 }
 
