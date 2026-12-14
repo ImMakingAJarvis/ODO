@@ -19,6 +19,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/ImMakingAJarvis/odo/internal/config"
 )
@@ -34,6 +35,18 @@ type Source interface {
 	// Ping reports whether the server is up and answering. 1.x: GET
 	// /ping; 2.x: the client's ping through the generated API.
 	Ping(ctx context.Context) error
+
+	// QueryEntity returns every point HA recorded for one entity
+	// between start (inclusive) and end (exclusive), oldest first —
+	// the entity-scoped read the processor, check and API all need
+	// (spec §2, §3.3). entityID may carry its domain (sensor.foo) or
+	// not; the tag filter uses the id without the domain. Each Point
+	// carries the measurement, the tag set (entity_id, domain, …) and
+	// the fields pivoted onto one instant: HA's numeric state as
+	// "value", a non-numeric state as "state", attributes as fields
+	// (strings with a _str suffix), and a device_tracker's location
+	// as latitude/longitude.
+	QueryEntity(ctx context.Context, entityID string, start, end time.Time) ([]Point, error)
 }
 
 // NewSource picks the implementation from cfg.Influx.Version: 1 →
